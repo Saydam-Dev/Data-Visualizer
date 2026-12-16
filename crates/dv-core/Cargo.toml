@@ -1,0 +1,7 @@
+[package]
+name = "dv-core"
+version = "0.1.0"
+edition = "2021"
+description = "Dataset model and statistics for Data-Visualizer"
+
+[dependencies]
