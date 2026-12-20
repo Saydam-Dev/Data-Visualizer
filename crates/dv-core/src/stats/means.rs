@@ -18,7 +18,7 @@ pub fn geometric_mean(dataset: &Dataset) -> Result<f64, StatsError> {
 /// Cannot be calculated when a value is 0.
 pub fn harmonic_mean(dataset: &Dataset) -> Result<f64, StatsError> {
     ensure_not_empty(dataset)?;
-    if dataset.values().iter().any(|&value| value == 0.0) {
+    if dataset.values().contains(&0.0) {
         return Err(StatsError::ContainsZero);
     }
     let sum_of_inverses: f64 = dataset.values().iter().map(|value| 1.0 / value).sum();
@@ -43,7 +43,10 @@ mod tests {
     /// Floating point results can differ in the last digits, so compare loosely.
     fn assert_close(actual: Result<f64, StatsError>, expected: f64) {
         let actual = actual.unwrap();
-        assert!((actual - expected).abs() < 1e-9, "{actual} is not close to {expected}");
+        assert!(
+            (actual - expected).abs() < 1e-9,
+            "{actual} is not close to {expected}"
+        );
     }
 
     #[test]
@@ -63,13 +66,22 @@ mod tests {
 
     #[test]
     fn geometric_mean_rejects_zero_and_negative_values() {
-        assert_eq!(geometric_mean(&dataset(vec![1.0, 0.0])), Err(StatsError::NonPositiveValue));
-        assert_eq!(geometric_mean(&dataset(vec![1.0, -2.0])), Err(StatsError::NonPositiveValue));
+        assert_eq!(
+            geometric_mean(&dataset(vec![1.0, 0.0])),
+            Err(StatsError::NonPositiveValue)
+        );
+        assert_eq!(
+            geometric_mean(&dataset(vec![1.0, -2.0])),
+            Err(StatsError::NonPositiveValue)
+        );
     }
 
     #[test]
     fn harmonic_mean_rejects_zero() {
-        assert_eq!(harmonic_mean(&dataset(vec![1.0, 0.0])), Err(StatsError::ContainsZero));
+        assert_eq!(
+            harmonic_mean(&dataset(vec![1.0, 0.0])),
+            Err(StatsError::ContainsZero)
+        );
     }
 
     #[test]

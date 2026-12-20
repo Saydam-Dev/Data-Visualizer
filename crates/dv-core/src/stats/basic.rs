@@ -14,13 +14,21 @@ pub(super) fn ensure_not_empty(dataset: &Dataset) -> Result<(), StatsError> {
 /// The largest value.
 pub fn top_value(dataset: &Dataset) -> Result<f64, StatsError> {
     ensure_not_empty(dataset)?;
-    Ok(dataset.values().iter().copied().fold(f64::NEG_INFINITY, f64::max))
+    Ok(dataset
+        .values()
+        .iter()
+        .copied()
+        .fold(f64::NEG_INFINITY, f64::max))
 }
 
 /// The smallest value.
 pub fn bottom_value(dataset: &Dataset) -> Result<f64, StatsError> {
     ensure_not_empty(dataset)?;
-    Ok(dataset.values().iter().copied().fold(f64::INFINITY, f64::min))
+    Ok(dataset
+        .values()
+        .iter()
+        .copied()
+        .fold(f64::INFINITY, f64::min))
 }
 
 /// The sum of all values divided by how many there are.
@@ -33,13 +41,17 @@ pub fn arithmetic_mean(dataset: &Dataset) -> Result<f64, StatsError> {
 /// The middle value; with an even count, the average of the two middle values.
 pub fn median(dataset: &Dataset) -> Result<f64, StatsError> {
     ensure_not_empty(dataset)?;
-    let sorted = dataset.sorted_values();
+    Ok(median_of_sorted(&dataset.sorted_values()))
+}
+
+/// Median of values that are already sorted. The slice must not be empty.
+pub(super) fn median_of_sorted(sorted: &[f64]) -> f64 {
     let middle = sorted.len() / 2;
 
     if sorted.len() % 2 == 1 {
-        Ok(sorted[middle])
+        sorted[middle]
     } else {
-        Ok((sorted[middle - 1] + sorted[middle]) / 2.0)
+        sorted[middle - 1].midpoint(sorted[middle])
     }
 }
 
@@ -71,6 +83,11 @@ mod tests {
     #[test]
     fn median_with_even_count_averages_the_two_middle_values() {
         assert_eq!(median(&dataset(vec![4.0, 1.0, 3.0, 2.0])), Ok(2.5));
+    }
+
+    #[test]
+    fn median_of_huge_values_does_not_overflow() {
+        assert_eq!(median(&dataset(vec![f64::MAX, f64::MAX])), Ok(f64::MAX));
     }
 
     #[test]
