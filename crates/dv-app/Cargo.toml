@@ -1,0 +1,12 @@
+[package]
+name = "dv-app"
+version = "0.1.0"
+edition = "2021"
+description = "The Data-Visualizer desktop app (iced GUI)"
+
+[dependencies]
+dv-core = { path = "../dv-core" }
+dv-data = { path = "../dv-data" }
+dv-config = { path = "../dv-config" }
+iced = "0.14.0"
+rfd = "0.18.0"
