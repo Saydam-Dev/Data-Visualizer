@@ -1,21 +1,11 @@
 //! The summary panel: every statistic of the selected dataset as label/value rows.
 
+use crate::format::format_number;
 use crate::theme::glass_card;
 use dv_core::stats::Summary;
 use dv_core::StatsError;
 use iced::widget::{column, container, row, text};
 use iced::{Element, Length};
-
-/// Shows a number with up to 4 decimals and no useless trailing zeros.
-fn format_number(value: f64) -> String {
-    let text = format!("{value:.4}");
-    let trimmed = text.trim_end_matches('0').trim_end_matches('.');
-    if trimmed == "-0" {
-        "0".to_string()
-    } else {
-        trimmed.to_string()
-    }
-}
 
 /// A number, or the reason it could not be calculated.
 fn show(result: &Result<f64, StatsError>) -> String {
@@ -99,15 +89,6 @@ mod tests {
     use super::*;
     use dv_core::stats::summarize;
     use dv_core::Dataset;
-
-    #[test]
-    fn numbers_lose_useless_zeros() {
-        assert_eq!(format_number(2.0), "2");
-        assert_eq!(format_number(2.5), "2.5");
-        assert_eq!(format_number(100.0), "100");
-        assert_eq!(format_number(0.123456), "0.1235");
-        assert_eq!(format_number(-0.00001), "0");
-    }
 
     #[test]
     fn failed_statistics_show_their_reason() {

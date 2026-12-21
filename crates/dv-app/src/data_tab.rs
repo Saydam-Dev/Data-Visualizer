@@ -32,6 +32,11 @@ impl DataTab {
         self.selected = self.datasets.len().checked_sub(1);
     }
 
+    /// The dataset picked in the list, if any.
+    pub fn selected_dataset(&self) -> Option<&Dataset> {
+        self.selected.and_then(|index| self.datasets.get(index))
+    }
+
     pub fn update(&mut self, message: DataMessage) {
         match message {
             DataMessage::NameChanged(name) => self.name_input = name,
