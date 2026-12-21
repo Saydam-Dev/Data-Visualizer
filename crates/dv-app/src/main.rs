@@ -1,8 +1,11 @@
 //! Data-Visualizer desktop app.
 
 mod app;
+mod charts;
+mod charts_tab;
 mod data_tab;
 mod files_tab;
+mod format;
 mod settings_view;
 mod summary_view;
 mod tabs;
