@@ -1,5 +1,6 @@
 //! The app: its state, the messages it reacts to, and the main window layout.
 
+use crate::charts_tab::{ChartsMessage, ChartsTab};
 use crate::data_tab::{DataMessage, DataTab};
 use crate::files_tab::{self, Action, FilesMessage, FilesTab};
 use crate::tabs::Tab;
@@ -15,6 +16,7 @@ use std::path::PathBuf;
 pub enum Message {
     TabSelected(Tab),
     Data(DataMessage),
+    Charts(ChartsMessage),
     Files(FilesMessage),
     ThemeSelected(ThemeMode),
     SystemThemeChanged(Mode),
@@ -23,6 +25,7 @@ pub enum Message {
 pub struct App {
     tab: Tab,
     data: DataTab,
+    charts: ChartsTab,
     files: FilesTab,
     settings: Settings,
     settings_path: Option<PathBuf>,
@@ -45,6 +48,7 @@ impl App {
         let app = App {
             tab: Tab::Data,
             data: DataTab::default(),
+            charts: ChartsTab::new(),
             files: FilesTab::new(),
             theme: theme::resolve(settings.theme, system_mode),
             settings,
@@ -61,6 +65,7 @@ impl App {
         match message {
             Message::TabSelected(tab) => self.tab = tab,
             Message::Data(message) => self.data.update(message),
+            Message::Charts(message) => self.charts.update(message),
             Message::Files(message) => match self.files.update(message) {
                 Action::Nothing => {}
                 Action::PickFile => {
@@ -113,9 +118,12 @@ impl App {
     pub fn view(&self) -> Element<'_, Message> {
         let page = match self.tab {
             Tab::Data => self.data.view().map(Message::Data),
+            Tab::Charts => self
+                .charts
+                .view(self.data.selected_dataset())
+                .map(Message::Charts),
             Tab::Files => self.files.view().map(Message::Files),
             Tab::Settings => settings_view::view(self.settings.theme),
-            other => text(format!("{} (coming soon)", other.title())).into(),
         };
 
         let mut content = column![self.tab_bar(), page].spacing(20);
