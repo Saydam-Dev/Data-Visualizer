@@ -12,7 +12,10 @@ pub struct Dataset {
 impl Dataset {
     /// Creates an empty dataset, ready for the user to fill in.
     pub fn new(name: impl Into<String>) -> Self {
-        Self { name: name.into(), values: Vec::new() }
+        Self {
+            name: name.into(),
+            values: Vec::new(),
+        }
     }
 
     /// Creates a dataset from existing values (for example, imported ones).
@@ -20,13 +23,18 @@ impl Dataset {
         if let Some(position) = values.iter().position(|value| !value.is_finite()) {
             return Err(DatasetError::NotFinite { position });
         }
-        Ok(Self { name: name.into(), values })
+        Ok(Self {
+            name: name.into(),
+            values,
+        })
     }
 
     /// Adds one value at the end (manual input).
     pub fn push(&mut self, value: f64) -> Result<(), DatasetError> {
         if !value.is_finite() {
-            return Err(DatasetError::NotFinite { position: self.values.len() });
+            return Err(DatasetError::NotFinite {
+                position: self.values.len(),
+            });
         }
         self.values.push(value);
         Ok(())
@@ -56,7 +64,7 @@ impl Dataset {
     /// A sorted copy (smallest first). Median and quartiles will need this.
     pub fn sorted_values(&self) -> Vec<f64> {
         let mut sorted = self.values.clone();
-        sorted.sort_by(|a, b| a.total_cmp(b));
+        sorted.sort_by(f64::total_cmp);
         sorted
     }
 }
@@ -83,7 +91,10 @@ mod tests {
     #[test]
     fn rejects_values_that_are_not_finite() {
         let mut dataset = Dataset::new("bad");
-        assert_eq!(dataset.push(f64::NAN), Err(DatasetError::NotFinite { position: 0 }));
+        assert_eq!(
+            dataset.push(f64::NAN),
+            Err(DatasetError::NotFinite { position: 0 })
+        );
         let result = Dataset::from_values("bad", vec![1.0, f64::INFINITY]);
         assert_eq!(result, Err(DatasetError::NotFinite { position: 1 }));
     }

@@ -4,10 +4,10 @@ Cross-platform (Windows / Linux / macOS) desktop app to explore datasets:
 summary statistics, skewness measures, charts and exports.
 
 ## Layout
-- `crates/dv-core`: dataset model, statistics and chart data (pure Rust, no GUI)
+- `crates/dv-core`: dataset model, statistics and chart data
 - `crates/dv-data`: reading datasets from CSV, JSON, XLSX and typed-in text
 - `crates/dv-config`: settings (theme) and the recent files list
-- `crates/dv-app`: the desktop app (iced GUI)
+- `crates/dv-app`: the desktop app
 
 ## Run
 ```

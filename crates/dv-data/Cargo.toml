@@ -1,0 +1,15 @@
+[package]
+name = "dv-data"
+version = "0.1.0"
+edition = "2021"
+description = "Reading datasets from files for Data-Visualizer"
+
+[dependencies]
+dv-core = { path = "../dv-core" }
+csv = "1"
+serde_json = { version = "1", features = ["preserve_order"] }
+calamine = "0.40"
+
+[dev-dependencies]
+rust_xlsxwriter = "0.106"
+tempfile = "3.27.0"
