@@ -1,3 +1,3 @@
 [workspace]
 resolver = "2"
-members = ["crates/dv-core"]
+members = ["crates/dv-core", "crates/dv-data", "crates/dv-config", "crates/dv-app"]
